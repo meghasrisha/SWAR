@@ -1,5 +1,5 @@
 :root {
-  --bg-page: #f7f5f0;
+  --bg-page: #fbf3e4;
   --bg-surface: #ffffff;
   --bg-subtle: #efece4;
   --text-primary: #172627;
@@ -32,7 +32,7 @@ body {
   background-color: var(--bg-page);
 }
 
-.visually-hidden:where(:not(:focus-within, :active)) {
+.visually-hidden {
   position: absolute !important;
   clip-path: inset(50%) !important;
   overflow: hidden !important;
@@ -44,7 +44,7 @@ body {
   white-space: nowrap !important;
 }
 
-:where(button, input, textarea, label.button-secondary):focus-visible {
+:where(button, input, textarea):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -541,4 +541,214 @@ textarea {
   input[type='text'] {
     min-block-size: 52px;
   }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.heard {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Danger-sign panel: colour is always paired with words */
+.flags {
+  border-width: 2px;
+}
+
+.flags-refer {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.flags-check {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+}
+
+.flags-refer h2 {
+  color: var(--danger);
+  font-size: 1.5rem;
+}
+
+.flags-check h2 {
+  color: #7a4b00;
+}
+
+.sign-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sign {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sign p {
+  margin: 0;
+}
+
+.sign .quote {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.sign .cite {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.sign-rule {
+  border-color: currentColor;
+  border-width: 2px;
+}
+
+.need-list {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.is-new {
+  border: 0;
+  padding: 0.4rem 0 0;
+  margin: 0;
+}
+
+.is-new legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.4rem;
+}
+
+.choice {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+/* Ask-back */
+.question {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.question h2 {
+  color: #ffc24a;
+  font-size: 1rem;
+}
+
+.question p {
+  margin: 0;
+}
+
+.question-te {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.question .button-accent {
+  background: #f4a300;
+  color: #172627;
+  flex: 1 1 200px;
+}
+
+.question .button-ghost {
+  background: transparent;
+  border-color: #ffffff99;
+  color: #fff;
+}
+
+.question :focus-visible {
+  outline-color: #ffc24a;
+}
+
+.question label {
+  font-weight: 600;
+}
+
+.question .question-error {
+  background: #fff;
+  color: #6b1a0c;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+
+.type-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-start: 0.35rem;
+}
+
+input[type='date'] {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  min-block-size: 48px;
+}
+
+.confirmed-note {
+  margin: 0;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.draft-text {
+  min-block-size: 240px;
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding: 0.75rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .record-fieldset {
+    padding: 0.75rem;
+  }
+}
+
+/* The flex sizes above are widths; in a column they would become heights */
+.card > .button-primary,
+.form-field > .button-primary {
+  flex: 0 0 auto;
 }

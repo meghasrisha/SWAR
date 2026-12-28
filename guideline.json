@@ -1,20 +1,217 @@
 {
-  "source": "PASTE: document title and year",
+  "source": "Home Based Newborn Care Operational Guidelines (Revised 2014), Ministry of Health and Family Welfare, Government of India. Annexure 1c, Home Visit Form",
+  "note": "Text is quoted from the form. '...' marks where medicine instructions were left out. SWAR never shows medicine or dose advice.",
   "danger_signs": [
     {
-      "id": "G1",
-      "who": "mother or newborn",
-      "page": "PASTE",
-      "text": "PASTE EXACT LINE"
+      "id": "M1",
+      "who": "mother",
+      "page": 19,
+      "level": "refer",
+      "text": "If more than 5 pads, refer mother to hospital",
+      "match_when": "More than 5 pads changed in a day. If heavy bleeding is reported without a pad count, do not match; list it as needing a check.",
+      "decided_by": "server"
+    },
+    {
+      "id": "M2",
+      "who": "mother",
+      "page": 19,
+      "level": "refer",
+      "decided_by": "server",
+      "text": "Temperature up to 102 degree F (38.9 degree C) ... if the temperature is above it, refer to hospital",
+      "match_when": "Mother's temperature is above 102 F (38.9 C)."
+    },
+    {
+      "id": "M3",
+      "who": "mother",
+      "page": 19,
+      "level": "refer",
+      "text": "Foul smelling discharge and fever more than 100 degree F (37.8 degree C)",
+      "action": "If yes, refer the mother to hospital",
+      "match_when": "Both foul smelling discharge and a temperature above 100 F (37.8 C) are reported.",
+      "needs_temperature": true
+    },
+    {
+      "id": "M4",
+      "who": "mother",
+      "page": 19,
+      "level": "refer",
+      "text": "Is mother speaking abnormally or having fits?",
+      "action": "If yes, refer the mother to hospital",
+      "match_when": "Abnormal speech or fits are reported."
+    },
+    {
+      "id": "M5",
+      "who": "mother",
+      "page": 20,
+      "level": "refer",
+      "text": "If breasts are hard then warm compression and gentle massage towards nipples can help. If mother has fever then, refer to hospital.",
+      "match_when": "Both hard or engorged breasts and fever are reported."
+    },
+    {
+      "id": "B1",
+      "who": "newborn",
+      "page": 20,
+      "level": "refer",
+      "text": "If the weight is less than 1.8kg then refer the baby to Sick New born care unit at the nearest health facility",
+      "match_when": "Baby's weight is below 1.8 kg."
+    },
+    {
+      "id": "B2",
+      "who": "newborn",
+      "page": 20,
+      "level": "refer",
+      "text": "If the baby (low birth weight or normal) is not gaining weight then refer to SNCU at the nearest health facility.",
+      "match_when": "The baby is reported as not gaining weight."
+    },
+    {
+      "id": "B3",
+      "who": "newborn",
+      "page": 21,
+      "level": "refer",
+      "decided_by": "server",
+      "text": "If the temperature is >99 degree F (fever) then look for signs of sepsis. ... immediately refer to the SNCU at the nearest health facility.",
+      "match_when": "Baby's temperature is above 99 F (37.2 C)."
+    },
+    {
+      "id": "B4",
+      "who": "newborn",
+      "page": 21,
+      "level": "refer",
+      "text": "If the baby has jaundice since first day or jaundice persists even after 14 days of birth the refer to New born stabilization corner and/ or SNCU at the nearest health facility",
+      "match_when": "Yellow eyes or skin since the first day, or still present after day 14."
+    },
+    {
+      "id": "B5",
+      "who": "newborn",
+      "page": 21,
+      "level": "check",
+      "decided_by": "server",
+      "text": "If the temperature is <97 degree F then advice the mother to keep the baby warm",
+      "match_when": "Baby's temperature is below 97 F (36.1 C)."
+    },
+    {
+      "id": "S1",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "must_be_new": true,
+      "text": "All limbs limp"
+    },
+    {
+      "id": "S2",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "must_be_new": true,
+      "text": "Feeding less/stopped"
+    },
+    {
+      "id": "S3",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "must_be_new": true,
+      "text": "Cry weak / stopped"
+    },
+    {
+      "id": "S4",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "text": "Distended abdomen or mother says baby vomits often"
+    },
+    {
+      "id": "S5",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "text": "Mother says baby is 'cold to touch' or baby has fever with a temperature> 99 degree F (37.2 degree C)"
+    },
+    {
+      "id": "S6",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "text": "Chest in drawing"
+    },
+    {
+      "id": "S7",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "text": "Respiratory rate more than 60 per minute"
+    },
+    {
+      "id": "S8",
+      "who": "newborn",
+      "page": 22,
+      "level": "sepsis_sign",
+      "text": "Pus on umbilicus"
     }
   ],
+  "sepsis_rules": {
+    "page": 22,
+    "two_or_more": {
+      "level": "refer",
+      "text": "If at least two criteria are present on the same day ... refer the newborn immediately to SNCU at the nearest health facility."
+    },
+    "exactly_one": {
+      "level": "check",
+      "text": "If only one sign is present you should visit the newborn every day (using the home visit form for high risk baby) to check appearance of any other sign."
+    },
+    "newly_developed": {
+      "applies_to": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "text": "Consider first three signs as criteria for diagnosing sepsis only if the sign was absent previously and then it newly developed."
+    }
+  },
   "checklist": [
     {
       "id": "C1",
       "field": "newborn.temperature",
-      "page": "PASTE",
-      "question_te": "PASTE: Telugu question checked by a Telugu speaker",
-      "question_en": "PASTE"
+      "page": 21,
+      "text": "Temperature: measure & record",
+      "question_te": "బిడ్డ ఉష్ణోగ్రత ఎంత వచ్చింది?",
+      "question_en": "What was the baby's temperature?"
+    },
+    {
+      "id": "C2",
+      "field": "mother.temperature",
+      "page": 19,
+      "text": "Temperature: Measure and record",
+      "question_te": "తల్లి ఉష్ణోగ్రత ఎంత వచ్చింది?",
+      "question_en": "What was the mother's temperature?"
+    },
+    {
+      "id": "C3",
+      "field": "newborn.feeding",
+      "page": 19,
+      "text": "Is the baby being fed properly (whenever hungry or at least 7-8 times in 24 hrs)",
+      "question_te": "బిడ్డ పాలు సరిగ్గా తాగుతోందా?",
+      "question_en": "Is the baby feeding properly?"
+    },
+    {
+      "id": "C4",
+      "field": "mother.bleeding",
+      "page": 19,
+      "text": "Bleeding: how many pads are changed in a day",
+      "question_te": "తల్లికి రోజుకు ఎన్ని ప్యాడ్లు మార్చాల్సి వస్తోంది?",
+      "question_en": "How many pads does the mother change in a day?"
     }
-  ]
+  ],
+  "visit_schedule": {
+    "page": 11,
+    "days": [
+      3,
+      7,
+      14,
+      21,
+      28,
+      42
+    ],
+    "text": "Six visits in the case of institutional delivery (Days 3, 7, 14, 21, 28 and 42)"
+  }
 }

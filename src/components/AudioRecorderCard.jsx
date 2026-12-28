@@ -1,193 +1,13 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import { MAX_RECORDING_SECONDS, formatTime, useRecorder } from '../useRecorder.js';
 
-const MAX_RECORDING_SECONDS = 60;
-
-const PREFERRED_MIME_TYPES = [
-  'audio/webm;codecs=opus',
-  'audio/webm',
-  'audio/mp4',
-  'audio/ogg;codecs=opus',
-  'audio/ogg',
-];
-
-function getSupportedRecordingMimeType() {
-  if (typeof window === 'undefined' || typeof window.MediaRecorder === 'undefined') {
-    return '';
-  }
-  for (const type of PREFERRED_MIME_TYPES) {
-    if (window.MediaRecorder.isTypeSupported(type)) {
-      return type;
-    }
-  }
-  return '';
-}
-
-function extensionFromMime(mimeType) {
-  const base = String(mimeType || '').split(';')[0].toLowerCase();
-  if (base.includes('mp4')) return 'm4a';
-  if (base.includes('ogg')) return 'ogg';
-  if (base.includes('wav')) return 'wav';
-  if (base.includes('mpeg') || base.includes('mp3')) return 'mp3';
-  return 'webm';
-}
-
-function formatTime(totalSeconds) {
-  const clamped = Math.max(0, Math.min(MAX_RECORDING_SECONDS, totalSeconds));
-  const mins = Math.floor(clamped / 60);
-  const secs = clamped % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-export default function AudioRecorderCard({
-  disabled,
-  onAudioReady,
-  onRecorderError,
-}) {
-  const fileInputId = useId();
-  const [isRecording, setIsRecording] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [lastAudioLabel, setLastAudioLabel] = useState('');
-
-  const mediaRecorderRef = useRef(null);
-  const mediaStreamRef = useRef(null);
-  const chunksRef = useRef([]);
-  const timerRef = useRef(null);
-  const startTimeRef = useRef(0);
-  const stoppingRef = useRef(false);
-
-  const cleanupMedia = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (mediaStreamRef.current) {
-      for (const track of mediaStreamRef.current.getTracks()) {
-        track.stop();
-      }
-      mediaStreamRef.current = null;
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      cleanupMedia();
-    };
-  }, []);
-
-  const stopRecording = () => {
-    if (stoppingRef.current) return;
-    const recorder = mediaRecorderRef.current;
-    if (recorder && recorder.state !== 'inactive') {
-      stoppingRef.current = true;
-      recorder.stop();
-    }
-  };
-
-  const startRecording = async () => {
-    if (disabled || isRecording) return;
-    onRecorderError('');
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      onRecorderError(
-        'Microphone recording is not supported in this browser. Please use the Upload audio file backup below.'
-      );
-      return;
-    }
-
-    if (typeof window.MediaRecorder === 'undefined') {
-      onRecorderError(
-        'Audio recording (MediaRecorder) is unavailable in this browser. Please upload an audio file instead.'
-      );
-      return;
-    }
-
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (err) {
-      const reason = err?.message || 'Microphone permission was denied.';
-      onRecorderError(
-        `Could not access microphone: ${reason} You can still upload an audio file below.`
-      );
-      return;
-    }
-
-    mediaStreamRef.current = stream;
-    chunksRef.current = [];
-    stoppingRef.current = false;
-
-    const chosenMimeType = getSupportedRecordingMimeType();
-    let recorder;
-    try {
-      recorder = chosenMimeType
-        ? new MediaRecorder(stream, { mimeType: chosenMimeType })
-        : new MediaRecorder(stream);
-    } catch (err) {
-      cleanupMedia();
-      onRecorderError(
-        `Could not start audio recorder: ${err?.message || 'Unsupported recording format.'} Please upload an audio file instead.`
-      );
-      return;
-    }
-
-    mediaRecorderRef.current = recorder;
-
-    recorder.ondataavailable = (event) => {
-      if (event.data && event.data.size > 0) {
-        chunksRef.current.push(event.data);
-      }
-    };
-
-    recorder.onerror = (event) => {
-      cleanupMedia();
-      setIsRecording(false);
-      onRecorderError(
-        `Recording error: ${event?.error?.message || 'Audio capture failed.'}`
-      );
-    };
-
-    recorder.onstop = () => {
-      const durationSecs = Math.max(
-        1,
-        Math.min(
-          MAX_RECORDING_SECONDS,
-          Math.round((Date.now() - startTimeRef.current) / 1000)
-        )
-      );
-      cleanupMedia();
-      setIsRecording(false);
-
-      const finalMimeType =
-        recorder.mimeType || chosenMimeType || chunksRef.current[0]?.type || 'audio/webm';
-      const blob = new Blob(chunksRef.current, { type: finalMimeType });
-      chunksRef.current = [];
-
-      if (blob.size === 0) {
-        onRecorderError('No audio was captured. Please try recording again.');
-        return;
-      }
-
-      const ext = extensionFromMime(finalMimeType);
-      const filename = `visit-note.${ext}`;
-      setLastAudioLabel(`Recorded note (${durationSecs}s)`);
-      onAudioReady({ blob, mimeType: finalMimeType, filename });
-    };
-
-    startTimeRef.current = Date.now();
-    setElapsedSeconds(0);
-    setIsRecording(true);
-    recorder.start(250);
-
-    timerRef.current = setInterval(() => {
-      const seconds = Math.floor((Date.now() - startTimeRef.current) / 1000);
-      if (seconds >= MAX_RECORDING_SECONDS) {
-        setElapsedSeconds(MAX_RECORDING_SECONDS);
-        stopRecording();
-      } else {
-        setElapsedSeconds(seconds);
-      }
-    }, 250);
-  };
+export default function AudioRecorderCard({ disabled, audioLabel, onAudioReady, onRecorderError }) {
+  const fileInputRef = useRef(null);
+  const { isRecording, elapsedSeconds, startRecording, stopRecording } = useRecorder({
+    disabled,
+    onAudioReady,
+    onRecorderError,
+  });
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
@@ -196,11 +16,11 @@ export default function AudioRecorderCard({
     if (!file) return;
 
     onRecorderError('');
-    setLastAudioLabel(`Uploaded file: ${file.name}`);
     onAudioReady({
       blob: file,
       mimeType: file.type || '',
       filename: file.name || 'uploaded-audio',
+      label: `Uploaded file: ${file.name}`,
     });
   };
 
@@ -209,7 +29,7 @@ export default function AudioRecorderCard({
       <div>
         <h2 id="capture-heading">1. Speak or upload visit note</h2>
         <p className="helper-text">
-          Speak the postnatal home-visit note in Telugu (up to 60 seconds). Or upload an audio file if the microphone is unavailable.
+          Speak in Telugu for up to 60 seconds, or upload an audio file. Use made-up details only.
         </p>
       </div>
 
@@ -260,26 +80,27 @@ export default function AudioRecorderCard({
         )}
 
         <input
-          id={fileInputId}
+          ref={fileInputRef}
           type="file"
           accept="audio/*"
-          className="visually-hidden"
-          disabled={disabled || isRecording}
+          hidden
           onChange={handleFileChange}
         />
-        <label
-          htmlFor={fileInputId}
-          className={`button-secondary${disabled || isRecording ? ' is-disabled' : ''}`}
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={disabled || isRecording}
+          onClick={() => fileInputRef.current?.click()}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z" />
           </svg>
           Upload audio file
-        </label>
+        </button>
       </div>
 
-      {lastAudioLabel && (
-        <p className="file-meta">Current audio: {lastAudioLabel}</p>
+      {audioLabel && (
+        <p className="file-meta">Current audio: {audioLabel}</p>
       )}
     </section>
   );

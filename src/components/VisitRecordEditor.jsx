@@ -11,6 +11,14 @@ function isNotMentioned(value) {
   return String(value || '').trim().toLowerCase() === NOT_MENTIONED;
 }
 
+function Heard({ words }) {
+  return words ? (
+    <p className="heard">
+      Heard: <q lang="te">{words}</q>
+    </p>
+  ) : null;
+}
+
 function ConditionRadioGroup({ legend, name, value, onChange }) {
   const groupId = useId();
   return (
@@ -75,13 +83,10 @@ function SymptomListEditor({ label, personName, symptoms, onChange }) {
     <div className="form-field">
       <div className="label-row">
         <label htmlFor={inputId}>{label}</label>
-        {symptoms.length === 0 && (
-          <span className="not-mentioned-badge">Not mentioned</span>
-        )}
       </div>
 
       {symptoms.length === 0 ? (
-        <p className="empty-symptoms">not mentioned</p>
+        <p className="empty-symptoms">No symptoms were mentioned</p>
       ) : (
         <ul className="symptom-list" role="list">
           {symptoms.map((symptom, index) => (
@@ -129,28 +134,33 @@ function SymptomListEditor({ label, personName, symptoms, onChange }) {
   );
 }
 
-export default function VisitRecordEditor({ record, onChange }) {
+export default function VisitRecordEditor({ record, onChange, disabled }) {
   const transcriptId = useId();
   const translationId = useId();
   const visitDayId = useId();
   const motherTempId = useId();
+  const motherBleedingId = useId();
   const newbornFeedingId = useId();
   const newbornTempId = useId();
 
+  // Once a field is edited, the original words no longer prove it.
+  const without = (key) => {
+    const { [key]: _removed, ...rest } = record.evidence || {};
+    return rest;
+  };
+  const heard = record.evidence || {};
+
   const updateField = (field, value) => {
-    onChange({
-      ...record,
-      [field]: value,
-    });
+    if (record[field] === value) return;
+    onChange({ ...record, [field]: value, evidence: without(field) });
   };
 
   const updateNestedField = (group, field, value) => {
+    if (record[group][field] === value) return;
     onChange({
       ...record,
-      [group]: {
-        ...record[group],
-        [field]: value,
-      },
+      [group]: { ...record[group], [field]: value },
+      evidence: without(`${group}.${field}`),
     });
   };
 
@@ -163,9 +173,9 @@ export default function VisitRecordEditor({ record, onChange }) {
   return (
     <section className="card">
       <div>
-        <h2 id="record-heading">2. Review and edit visit record</h2>
+        <h2 id="record-heading">Visit record</h2>
         <p className="helper-text">
-          Check every field against what was spoken. Edit any text directly; empty fields default to &ldquo;not mentioned&rdquo;.
+          Check each field against what was said. Tap any field to correct it.
         </p>
       </div>
 
@@ -174,7 +184,7 @@ export default function VisitRecordEditor({ record, onChange }) {
         aria-labelledby="record-heading"
         onSubmit={(e) => e.preventDefault()}
       >
-        <fieldset className="record-fieldset">
+        <fieldset className="record-fieldset" disabled={disabled}>
           <legend>Transcript &amp; Translation</legend>
 
           <div className="form-field">
@@ -200,7 +210,7 @@ export default function VisitRecordEditor({ record, onChange }) {
           </div>
         </fieldset>
 
-        <fieldset className="record-fieldset">
+        <fieldset className="record-fieldset" disabled={disabled}>
           <legend>Visit Details</legend>
 
           <div className="form-field">
@@ -220,10 +230,11 @@ export default function VisitRecordEditor({ record, onChange }) {
                 normalizeOnBlur(e.target.value, (val) => updateField('visit_day', val))
               }
             />
+            <Heard words={heard.visit_day} />
           </div>
         </fieldset>
 
-        <fieldset className="record-fieldset">
+        <fieldset className="record-fieldset" disabled={disabled}>
           <legend>Mother</legend>
 
           <ConditionRadioGroup
@@ -239,6 +250,7 @@ export default function VisitRecordEditor({ record, onChange }) {
             symptoms={record.mother.symptoms}
             onChange={(next) => updateNestedField('mother', 'symptoms', next)}
           />
+          <Heard words={heard['mother.symptoms']} />
 
           <div className="form-field">
             <div className="label-row">
@@ -259,10 +271,31 @@ export default function VisitRecordEditor({ record, onChange }) {
                 )
               }
             />
+            <Heard words={heard['mother.temperature']} />
+          </div>
+
+          <div className="form-field">
+            <div className="label-row">
+              <label htmlFor={motherBleedingId}>Mother bleeding (pads changed in a day)</label>
+              {isNotMentioned(record.mother.bleeding) && (
+                <span className="not-mentioned-badge">Not mentioned</span>
+              )}
+            </div>
+            <input
+              id={motherBleedingId}
+              type="text"
+              name="mother_bleeding"
+              value={record.mother.bleeding}
+              onChange={(e) => updateNestedField('mother', 'bleeding', e.target.value)}
+              onBlur={(e) =>
+                normalizeOnBlur(e.target.value, (val) => updateNestedField('mother', 'bleeding', val))
+              }
+            />
+            <Heard words={heard['mother.bleeding']} />
           </div>
         </fieldset>
 
-        <fieldset className="record-fieldset">
+        <fieldset className="record-fieldset" disabled={disabled}>
           <legend>Newborn</legend>
 
           <ConditionRadioGroup
@@ -278,6 +311,7 @@ export default function VisitRecordEditor({ record, onChange }) {
             symptoms={record.newborn.symptoms}
             onChange={(next) => updateNestedField('newborn', 'symptoms', next)}
           />
+          <Heard words={heard['newborn.symptoms']} />
 
           <div className="form-field">
             <div className="label-row">
@@ -298,6 +332,7 @@ export default function VisitRecordEditor({ record, onChange }) {
                 )
               }
             />
+            <Heard words={heard['newborn.feeding']} />
           </div>
 
           <div className="form-field">
@@ -319,6 +354,7 @@ export default function VisitRecordEditor({ record, onChange }) {
                 )
               }
             />
+            <Heard words={heard['newborn.temperature']} />
           </div>
         </fieldset>
       </form>

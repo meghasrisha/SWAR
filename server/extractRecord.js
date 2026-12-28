@@ -1,15 +1,9 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
+import { AppError, generateJson, requireApiKey } from './gemini.js';
+
+export { AppError };
 
 export const NOT_MENTIONED = 'not mentioned';
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
-
-export class AppError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.name = 'AppError';
-    this.status = status;
-  }
-}
 
 const SUPPORTED_AUDIO_MIME_TYPES = new Set([
   'audio/aac',
@@ -95,6 +89,7 @@ const EVIDENCE_KEYS = [
   'mother.condition',
   'mother.symptoms',
   'mother.temperature',
+  'mother.bleeding',
   'newborn.condition',
   'newborn.symptoms',
   'newborn.feeding',
@@ -149,8 +144,13 @@ const VISIT_RECORD_SCHEMA = {
           description:
             'Mother temperature reading explicitly stated (e.g., "101 F"), or exact string "not mentioned" if no temperature value was spoken.',
         },
+        bleeding: {
+          type: Type.STRING,
+          description:
+            'Mother bleeding detail explicitly stated, in English, including the number of pads changed in a day if spoken (e.g., "6 pads a day"), or exact string "not mentioned".',
+        },
       },
-      required: ['condition', 'symptoms', 'temperature'],
+      required: ['condition', 'symptoms', 'temperature', 'bleeding'],
     },
     newborn: {
       type: Type.OBJECT,
@@ -189,6 +189,7 @@ const VISIT_RECORD_SCHEMA = {
         'mother.condition': { type: Type.STRING },
         'mother.symptoms': { type: Type.STRING },
         'mother.temperature': { type: Type.STRING },
+        'mother.bleeding': { type: Type.STRING },
         'newborn.condition': { type: Type.STRING },
         'newborn.symptoms': { type: Type.STRING },
         'newborn.feeding': { type: Type.STRING },
@@ -218,7 +219,7 @@ Follow these rules strictly when speech IS present (speech_detected = true):
 1. transcript_te: Transcribe the spoken audio verbatim in Telugu script. Keep English words if spoken in English. If the audio is silent or unintelligible, return an empty string "".
 2. translation_en: Provide an accurate, literal English translation of transcript_te.
 3. Extract ONLY facts explicitly spoken in the audio. NEVER guess, infer, or invent any medical details.
-4. For scalar fields (visit_day, mother.temperature, newborn.feeding, newborn.temperature):
+4. For scalar fields (visit_day, mother.temperature, mother.bleeding, newborn.feeding, newborn.temperature):
    - If the detail was NOT explicitly spoken, set the value to the exact string "not mentioned".
    - IMPORTANT: Saying "fever" is a symptom, NOT a temperature reading. If fever is mentioned without a thermometer reading, include "fever" in symptoms and set temperature to "not mentioned".
 5. For mother.condition and newborn.condition, choose EXACTLY one of:
@@ -349,6 +350,7 @@ export function validateVisitRecord(raw) {
       condition: normalizeCondition(raw.mother.condition, 'mother.condition'),
       symptoms: normalizeSymptoms(raw.mother.symptoms, 'mother.symptoms'),
       temperature: normalizeScalar(raw.mother.temperature, 'mother.temperature'),
+      bleeding: normalizeScalar(raw.mother.bleeding ?? '', 'mother.bleeding'),
     },
     newborn: {
       condition: normalizeCondition(raw.newborn.condition, 'newborn.condition'),
@@ -358,15 +360,6 @@ export function validateVisitRecord(raw) {
     },
     evidence,
   };
-}
-
-function sanitizeErrorMessage(message) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  let safe = String(message || 'Unexpected error while extracting record.');
-  if (apiKey && safe.includes(apiKey)) {
-    safe = safe.split(apiKey).join('[REDACTED]');
-  }
-  return safe;
 }
 
 function isSilentPcmWav(buffer) {
@@ -398,15 +391,7 @@ function isSilentPcmWav(buffer) {
   return false;
 }
 
-export async function extractVisitRecordFromAudio({ buffer, mimeType, filename }) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    throw new AppError(
-      503,
-      'API key missing. Set GEMINI_API_KEY in the server environment.'
-    );
-  }
-
+export function prepareAudioPart({ buffer, mimeType, filename }) {
   const resolvedMimeType = normalizeAudioMimeType(mimeType, filename);
   if (resolvedMimeType === 'audio/wav' && isSilentPcmWav(buffer)) {
     throw new AppError(
@@ -414,47 +399,14 @@ export async function extractVisitRecordFromAudio({ buffer, mimeType, filename }
       'No speech was detected in the audio. Please speak clearly and try again.'
     );
   }
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  return { inlineData: { mimeType: resolvedMimeType, data: buffer.toString('base64') } };
+}
 
-  const ai = new GoogleGenAI({ apiKey });
-
-  let response;
-  try {
-    response = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          inlineData: {
-            mimeType: resolvedMimeType,
-            data: buffer.toString('base64'),
-          },
-        },
-        {
-          text: EXTRACTION_PROMPT,
-        },
-      ],
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: VISIT_RECORD_SCHEMA,
-        temperature: 0,
-      },
-    });
-  } catch (err) {
-    const status = Number(err?.status) >= 400 && Number(err?.status) < 600 ? Number(err.status) : 502;
-    throw new AppError(status, `Gemini API error: ${sanitizeErrorMessage(err?.message)}`);
-  }
-
-  const rawText = response?.text;
-  if (typeof rawText !== 'string' || !rawText.trim()) {
-    throw new AppError(502, 'Gemini returned an empty response. Please retry.');
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    throw new AppError(502, 'Gemini returned invalid JSON that could not be parsed. Please retry.');
-  }
-
+export async function extractVisitRecordFromAudio(audio) {
+  requireApiKey();
+  const parsed = await generateJson({
+    parts: [prepareAudioPart(audio), { text: EXTRACTION_PROMPT }],
+    schema: VISIT_RECORD_SCHEMA,
+  });
   return validateVisitRecord(parsed);
 }

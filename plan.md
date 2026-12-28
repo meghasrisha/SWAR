@@ -177,3 +177,14 @@ gcloud run deploy swar --source . --region asia-south1 --allow-unauthenticated
 Then add the key without typing it in the terminal: Google Cloud Console > Cloud Run > swar > Edit and deploy new revision > Variables and secrets. Add `GEMINI_API_KEY` and `GEMINI_MODEL`, then deploy.
 
 Before that step, the app must still start and show a clear "API key missing" message instead of crashing.
+
+## Status, 29 Dec 2026
+
+Phases 3 to 6 and the upload-button fix are written and tested. Where the code differs from the phases above, the code is correct:
+
+- `server/rules.js` decides every number (temperatures, pads, one or two signs). Gemini only matches lines by id.
+- One newborn sign from page 22 is amber. Two or more is red. Signs S1 to S3 ask "Is this new?"
+- Ask-back asks at most 2 questions. Answers can be spoken, typed or skipped.
+- Drafts are rejected if they contain a number that is not in the record, or a medicine.
+- Run `npm test` before every deploy.
+- Not built: photo upload.
