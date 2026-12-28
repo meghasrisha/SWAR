@@ -31,6 +31,13 @@ const upload = multer({
   },
 });
 
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    apiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+  });
+});
+
 app.get('/api/status', (_req, res) => {
   res.json({
     apiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),

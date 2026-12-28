@@ -3,5 +3,8 @@
 .git
 .gitignore
 node_modules/
+dist/
+test-audio/
+scripts/
 npm-debug.log
 *.log

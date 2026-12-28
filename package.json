@@ -6,7 +6,9 @@
   "scripts": {
     "dev:server": "node server/index.js",
     "dev:client": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "gcp-build": "npm run build",
+    "start": "node server/index.js"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
