@@ -36,8 +36,13 @@ Visit record:
   "transcript_te": "string",
   "translation_en": "string",
   "visit_day": "string or not mentioned",
-  "mother": { "symptoms": ["string"], "temperature": "string or not mentioned" },
+  "mother": {
+    "condition": "symptoms reported | reported well | not mentioned",
+    "symptoms": ["string"],
+    "temperature": "string or not mentioned"
+  },
   "newborn": {
+    "condition": "symptoms reported | reported well | not mentioned",
     "symptoms": ["string"],
     "feeding": "string or not mentioned",
     "temperature": "string or not mentioned"

@@ -1,0 +1,544 @@
+:root {
+  --bg-page: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efece4;
+  --text-primary: #172627;
+  --text-muted: #4b5d5e;
+  --brand-primary: #0b3b3c;
+  --brand-primary-hover: #082c2d;
+  --brand-accent: #d98200;
+  --danger: #b8321a;
+  --danger-bg: #fdf1ee;
+  --warning-bg: #fff7e6;
+  --warning-border: #b87300;
+  --border: #c9c4b8;
+  --border-strong: #6e7a7b;
+  --focus-ring: #0b57d0;
+  --radius: 12px;
+  --shadow: 0 2px 8px rgb(11 59 60 / 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', sans-serif;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+:where(button, input, textarea, label.button-secondary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  max-width: 680px;
+  margin-inline: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-block-size: 100svh;
+}
+
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.disclaimer-banner {
+  background: var(--brand-primary);
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.title-row h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--brand-primary);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--brand-primary);
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--brand-primary);
+}
+
+.helper-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.recorder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+button,
+.button-secondary {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  font-weight: 600;
+  min-block-size: 48px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button-primary {
+  background: var(--brand-primary);
+  color: #ffffff;
+  flex: 1 1 200px;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--brand-primary-hover);
+}
+
+.button-stop {
+  background: var(--danger);
+  color: #ffffff;
+  flex: 1 1 200px;
+}
+
+.button-stop:hover:not(:disabled) {
+  background: #922613;
+}
+
+.button-secondary {
+  background: var(--bg-surface);
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  flex: 1 1 180px;
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.button-secondary.is-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.button-small {
+  min-block-size: 44px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  flex: 0 0 auto;
+}
+
+.button-remove {
+  background: var(--bg-surface);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.button-remove:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.recording-status {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.recording-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.rec-dot {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--danger);
+  margin-inline-end: 0.45rem;
+  vertical-align: middle;
+}
+
+.timer-readout {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+}
+
+/* Accessible custom progress bar per Modern Web Guidance */
+progress {
+  appearance: none;
+  border: 0 solid;
+  inline-size: 100%;
+  block-size: 10px;
+  --progress-bar-radius: 999px;
+  border-radius: var(--progress-bar-radius);
+  overflow: clip;
+  background: var(--bg-subtle);
+  container-type: inline-size;
+  --progress-bar-fill: var(--brand-primary);
+  --progress-bar-indeterminate-size: 32%;
+  --progress-bar-indeterminate-animation-duration: 1.4s;
+}
+
+progress.recording-progress {
+  --progress-bar-fill: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress {
+    --progress-bar-indeterminate-animation-duration: 8s;
+  }
+}
+
+progress:indeterminate {
+  --progress-bar-animation: progress-bar-indeterminate
+    var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress::-webkit-progress-value {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.25s linear;
+  animation: var(--progress-bar-animation, none);
+}
+
+progress::-moz-progress-bar {
+  background: var(--progress-bar-fill);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.25s linear;
+  animation: var(--progress-bar-animation, none);
+}
+
+@keyframes progress-bar-indeterminate {
+  from,
+  to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+.loading-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.loading-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.alert-box {
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.alert-error {
+  background: var(--danger-bg);
+  border: 2px solid var(--danger);
+  color: #6b1a0c;
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  border: 2px solid var(--warning-border);
+  color: #5c3a00;
+}
+
+.alert-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.alert-message {
+  margin: 0;
+  word-break: break-word;
+}
+
+.file-meta {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Editable visit record form */
+.record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.record-fieldset {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.record-fieldset legend {
+  font-weight: 700;
+  color: var(--brand-primary);
+  padding-inline: 0.4rem;
+  font-size: 1.05rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.form-field label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.not-mentioned-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+input[type='text'],
+textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.45;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  min-block-size: 48px;
+  inline-size: 100%;
+}
+
+textarea {
+  resize: vertical;
+  min-block-size: 96px;
+}
+
+.symptom-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.symptom-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.symptom-add-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.empty-symptoms {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.condition-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.condition-fieldset legend {
+  padding: 0;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  padding: 0.5rem 0.85rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+
+.radio-option:has(input:checked) {
+  border-color: var(--brand-primary);
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+
+.radio-option input[type='radio'] {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.radio-option label {
+  cursor: pointer;
+  margin: 0;
+}
+
+.app-footer {
+  padding-block: 0.75rem 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.app-footer p {
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  button,
+  .button-secondary,
+  input[type='text'] {
+    min-block-size: 52px;
+  }
+}

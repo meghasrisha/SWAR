@@ -1,0 +1,20 @@
+{
+  "source": "PASTE: document title and year",
+  "danger_signs": [
+    {
+      "id": "G1",
+      "who": "mother or newborn",
+      "page": "PASTE",
+      "text": "PASTE EXACT LINE"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "C1",
+      "field": "newborn.temperature",
+      "page": "PASTE",
+      "question_te": "PASTE: Telugu question checked by a Telugu speaker",
+      "question_en": "PASTE"
+    }
+  ]
+}
