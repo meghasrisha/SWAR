@@ -72,9 +72,18 @@ export default function FlagsPanel({ flags, checking, error, newSigns, onNewSign
   }[level];
   const shortSource = source.split(',')[0];
 
+  const levelBadge = {
+    refer: 'Alert',
+    check: 'Check',
+    none: 'Checked',
+  }[level];
+
   return (
     <section className={`card flags flags-${level}`} aria-live="polite" data-level={level}>
-      <h2>{title}</h2>
+      <div className="flags-header">
+        <span className={`flags-badge flags-badge-${level}`}>{levelBadge}</span>
+        <h2>{title}</h2>
+      </div>
       {level === 'none' && <p className="helper-text">Use your own judgement. SWAR checks only some lines of the form and can miss things.</p>}
 
       {sepsis.rule && (

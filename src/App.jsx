@@ -219,12 +219,31 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="disclaimer-banner">Decision support, not diagnosis. Synthetic data only.</div>
-        <div className="title-bar">
-          <div className="title-row">
-            <h1>SWAR</h1>
-            <p className="subtitle">Speak the visit. Get the record.</p>
+        <div className="hero-card">
+          <div className="muggu-strip" aria-hidden="true" />
+          <div className="title-bar">
+            <div className="brand-lockup">
+              <span className="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" width="38" height="38" fill="none">
+                  <rect width="40" height="40" rx="11" fill="#0b3b3c" />
+                  <path d="M20 5l2.2 2.2L20 9.4l-2.2-2.2L20 5z" fill="#f4a300" />
+                  <path d="M11 18v8M17 13v16M23 11v20M29 17v9" stroke="#f4a300" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx="20" cy="35" r="1.7" fill="#fbf3e4" />
+                </svg>
+              </span>
+              <div className="title-row">
+                <h1>
+                  SWAR <span className="title-te" lang="te">స్వర్</span>
+                </h1>
+                <p className="subtitle">
+                  <span className="greeting-te" lang="te">నమస్తే! మాట్లాడండి, రికార్డు సిద్ధం</span>
+                  <span className="subtitle-sep" aria-hidden="true">&middot;</span>
+                  <span>Speak the visit. Get the record.</span>
+                </p>
+              </div>
+            </div>
+            {record && <button type="button" className="button-secondary button-small" onClick={newVisit}>New visit</button>}
           </div>
-          {record && <button type="button" className="button-secondary button-small" onClick={newVisit}>New visit</button>}
         </div>
       </header>
 

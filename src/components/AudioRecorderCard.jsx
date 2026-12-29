@@ -25,20 +25,30 @@ export default function AudioRecorderCard({ disabled, audioLabel, onAudioReady, 
   };
 
   return (
-    <section className="card">
-      <div>
-        <h2 id="capture-heading">1. Speak or upload visit note</h2>
-        <p className="helper-text">
-          Speak in Telugu for up to 60 seconds, or upload an audio file. Use made-up details only.
-        </p>
+    <section className="card card-recorder">
+      <div className="section-head">
+        <span className="step-pill" aria-hidden="true">1</span>
+        <div>
+          <h2 id="capture-heading">
+            Speak or upload visit note <span className="heading-te" lang="te">విజిట్ మాటలు చెప్పండి</span>
+          </h2>
+          <p className="helper-text">
+            Speak in Telugu for up to 60 seconds, or upload an audio file. Use made-up details only.
+          </p>
+        </div>
       </div>
 
       {isRecording && (
         <div className="recording-status" role="status" aria-live="polite">
           <div className="recording-status-row">
-            <span>
-              <span className="rec-dot" aria-hidden="true" />
-              Recording in progress
+            <span className="rec-label">
+              <span className="voice-bars" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+                <span />
+              </span>
+              Recording &middot; <span lang="te">వింటున్నాం…</span>
             </span>
             <span className="timer-readout">
               {formatTime(elapsedSeconds)} / 01:00
@@ -57,14 +67,16 @@ export default function AudioRecorderCard({ disabled, audioLabel, onAudioReady, 
         {!isRecording ? (
           <button
             type="button"
-            className="button-primary"
+            className="button-record"
             onClick={startRecording}
             disabled={disabled}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
             </svg>
-            Record (60s max)
+            <span>
+              Record (60s max) <span className="btn-te" lang="te">&middot; మాట్లాడండి</span>
+            </span>
           </button>
         ) : (
           <button
@@ -75,7 +87,9 @@ export default function AudioRecorderCard({ disabled, audioLabel, onAudioReady, 
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <rect x="6" y="6" width="12" height="12" rx="2" />
             </svg>
-            Stop &amp; Extract
+            <span>
+              Stop &amp; Extract <span className="btn-te" lang="te">&middot; ఆపండి</span>
+            </span>
           </button>
         )}
 
@@ -98,6 +112,13 @@ export default function AudioRecorderCard({ disabled, audioLabel, onAudioReady, 
           Upload audio file
         </button>
       </div>
+
+      {!isRecording && !audioLabel && (
+        <p className="sample-tip">
+          <span className="sample-tip-label" lang="te">ఉదాహరణ:</span>{' '}
+          <span lang="te">&ldquo;మూడో రోజు విజిట్. తల్లికి జ్వరం ఉంది. పాప పాలు తక్కువ తాగుతోంది.&rdquo;</span>
+        </p>
+      )}
 
       {audioLabel && (
         <p className="file-meta">Current audio: {audioLabel}</p>

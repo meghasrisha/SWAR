@@ -172,11 +172,16 @@ export default function VisitRecordEditor({ record, onChange, disabled }) {
 
   return (
     <section className="card">
-      <div>
-        <h2 id="record-heading">Visit record</h2>
-        <p className="helper-text">
-          Check each field against what was said. Tap any field to correct it.
-        </p>
+      <div className="section-head">
+        <span className="step-pill" aria-hidden="true">2</span>
+        <div>
+          <h2 id="record-heading">
+            Visit record <span className="heading-te" lang="te">విజిట్ రికార్డు</span>
+          </h2>
+          <p className="helper-text">
+            Check each field against what was said. Tap any field to correct it.
+          </p>
+        </div>
       </div>
 
       <form
@@ -185,7 +190,7 @@ export default function VisitRecordEditor({ record, onChange, disabled }) {
         onSubmit={(e) => e.preventDefault()}
       >
         <fieldset className="record-fieldset" disabled={disabled}>
-          <legend>Transcript &amp; Translation</legend>
+          <legend>Transcript &amp; Translation <span className="legend-te" lang="te">&middot; విన్న మాటలు</span></legend>
 
           <div className="form-field">
             <label htmlFor={transcriptId}>Telugu transcript</label>
@@ -211,7 +216,7 @@ export default function VisitRecordEditor({ record, onChange, disabled }) {
         </fieldset>
 
         <fieldset className="record-fieldset" disabled={disabled}>
-          <legend>Visit Details</legend>
+          <legend>Visit Details <span className="legend-te" lang="te">&middot; విజిట్ వివరాలు</span></legend>
 
           <div className="form-field">
             <div className="label-row">
@@ -235,7 +240,7 @@ export default function VisitRecordEditor({ record, onChange, disabled }) {
         </fieldset>
 
         <fieldset className="record-fieldset" disabled={disabled}>
-          <legend>Mother</legend>
+          <legend>Mother <span className="legend-te" lang="te">&middot; తల్లి</span></legend>
 
           <ConditionRadioGroup
             legend="Mother condition"
@@ -296,7 +301,7 @@ export default function VisitRecordEditor({ record, onChange, disabled }) {
         </fieldset>
 
         <fieldset className="record-fieldset" disabled={disabled}>
-          <legend>Newborn</legend>
+          <legend>Newborn <span className="legend-te" lang="te">&middot; పాప / బాబు</span></legend>
 
           <ConditionRadioGroup
             legend="Newborn condition"

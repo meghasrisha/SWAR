@@ -29,8 +29,13 @@ export default function ConfirmCard({ ready, waitingFor, confirmed, onConfirm, o
   };
 
   return (
-    <section className="card">
-      <h2>You decide</h2>
+    <section className="card card-confirm">
+      <div className="section-head">
+        <span className="step-pill" aria-hidden="true">3</span>
+        <h2>
+          You decide <span className="heading-te" lang="te">మీ నిర్ణయం</span>
+        </h2>
+      </div>
       {!confirmed ? (
         <>
           <p className="helper-text">{ready ? 'Is everything above correct? No message is written until you confirm.' : waitingFor}</p>
@@ -38,7 +43,10 @@ export default function ConfirmCard({ ready, waitingFor, confirmed, onConfirm, o
         </>
       ) : (
         <>
-          <p className="confirmed-note">Record confirmed by you.</p>
+          <p className="confirmed-note">
+            <span className="confirmed-check" aria-hidden="true">&#10003;</span>
+            Record confirmed by you.
+          </p>
           <div className="form-field">
             <label htmlFor={dateId}>Next visit date</label>
             <input id={dateId} type="date" value={nextVisit} onChange={(e) => { setCopied(''); onNextVisit(e.target.value); }} />
